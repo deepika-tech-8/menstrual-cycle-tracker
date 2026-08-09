@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna - Menstrual Cycle Tracking App</title>
+    <meta name="description" content="A premium, privacy-focused menstrual cycle tracker with offline-first support and detailed health analytics.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="app-container" id="app">
+        <!-- Toast Notification Container (For Mock Alerts) -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Onboarding Wizard Overlay -->
+        <div class="onboarding-overlay" id="onboardingOverlay">
+            <div class="onboarding-hero">
+                <div class="onboarding-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a9 9 0 1 0 9 9 9.75 9.75 0 0 0-.67-3.41 5.5 5.5 0 0 1-7.92-7.92A9.75 9.75 0 0 0 12 3Z"/>
+                    </svg>
+                </div>
+                <h2>Welcome to Luna</h2>
+                <p>Track, predict, and analyze your cycle with complete local privacy. Let's customize your predictions first.</p>
+            </div>
+
+            <form id="onboardingForm" class="onboarding-card">
+                <div class="onboarding-field">
+                    <label for="onboardLastPeriod">When did your last period start?</label>
+                    <input type="date" id="onboardLastPeriod" required>
+                </div>
+
+                <div class="onboarding-field">
+                    <label for="onboardCycleLength">Average Cycle Length (Days)</label>
+                    <input type="number" id="onboardCycleLength" min="20" max="45" value="28" required>
+                </div>
+
+                <div class="onboarding-field">
+                    <label for="onboardPeriodLength">Average Period Duration (Days)</label>
+                    <input type="number" id="onboardPeriodLength" min="3" max="10" value="5" required>
+                </div>
+
+                <button type="submit" class="btn-primary" style="margin-top: 10px; width: 100%;">
+                    Setup My Luna Cycle
+                </button>
+
+                <div class="onboarding-note">
+                    🔒 All health data is encrypted and saved locally on your device.
+                </div>
+            </form>
+        </div>
+
+        <!-- Global Header -->
+        <header class="header" style="padding: 20px 20px 10px 20px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: var(--primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;">
+                    <path d="M12 3a9 9 0 1 0 9 9 9.75 9.75 0 0 0-.67-3.41 5.5 5.5 0 0 1-7.92-7.92A9.75 9.75 0 0 0 12 3Z"/>
+                </svg>
+                <h1 style="font-family: var(--font-heading); font-size: 22px; font-weight: 700;">Luna</h1>
+            </div>
+            <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle Theme">
+                <!-- Moon Icon (shows in light mode) -->
+                <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <!-- Sun Icon (shows in dark mode) -->
+                <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Main Screen Content Area -->
+        <main class="screen-content">
+
+            <!-- 1. DASHBOARD SCREEN -->
+            <section class="screen active" id="screen-dashboard">
+                <!-- Status Panel with 3D Flip Card -->
+                <div class="flip-card-container">
+                    <div class="flip-card-inner" id="statusCardInner">
+                        <!-- Front Side: General Tracking -->
+                        <div class="flip-card-front">
+                            <span class="status-badge regular" id="dashboard-status-badge">Calculating...</span>
+                            <div class="status-day" id="dashboard-status-day">Day --</div>
+                            <div class="status-desc" id="dashboard-status-desc">Log your first period start date in Settings.</div>
+                        </div>
+                        <!-- Back Side: Pregnancy Planning -->
+                        <div class="flip-card-back">
+                            <span class="status-badge fertile" id="preg-status-badge">Calculating...</span>
+                            <div class="status-day" id="preg-status-day">Day --</div>
+                            <div class="status-desc" id="preg-status-desc">Conception chance is calculated here.</div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Log Today Button -->
+                <div class="dashboard-actions">
+                    <button class="btn-log-today" id="dashboardLogTodayBtn">
+                        <svg viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Log Today
+                    </button>
+                </div>
+
+                <!-- Countdowns / Event Row -->
+                <div class="events-row">
+                    <div class="event-card period-card">
+                        <div class="event-card-header">
+                            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+                            Next Period
+                        </div>
+                        <div class="event-value" id="event-period-days">--</div>
+                        <div class="event-sub" id="event-period-sub">Predictions loading...</div>
+                    </div>
+                    
+                    <div class="event-card fertility-card">
+                        <div class="event-card-header">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8l4 4-4 4M8 12h8"></path></svg>
+                            Fertility Window
+                        </div>
+                        <div class="event-value" id="event-fertile-status">--</div>
+                        <div class="event-sub" id="event-fertile-sub">Predictions loading...</div>
+                    </div>
+                </div>
+
+                <!-- Mini Calendar Widget -->
+                <div class="widget-card" id="dashboardCalendarCard">
+                    <div class="widget-title">
+                        <span>Cycle at a Glance</span>
+                        <span id="dashboard-mini-cal-month" style="font-size: 12px; color: var(--text-muted);">August 2026</span>
+                    </div>
+                    <div class="mini-cal-grid" id="miniCalGrid">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Hormone & Cycle Explorer Card -->
+                <div class="widget-card" id="hormoneExplorerCard">
+                    <div class="widget-title" style="margin-bottom: 8px;">
+                        <span>Hormone & Phase Explorer</span>
+                        <button type="button" class="btn-secondary" id="resetExplorerBtn" style="padding: 4px 8px; font-size: 11px; height: auto;">Reset to Today</button>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">
+                        Slide to preview biological hormone fluctuations and symptoms across your cycle.
+                    </p>
+                    
+                    <!-- Slider Control -->
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 6px;">
+                            <span id="explorerDayLabel" style="color: var(--primary);">Simulating: Day --</span>
+                            <span id="explorerPhaseLabel" class="status-badge regular" style="margin: 0; padding: 2px 8px; font-size: 10px;">--</span>
+                        </div>
+                        <input type="range" id="explorerSlider" min="1" max="28" value="1" style="width: 100%; accent-color: var(--primary); cursor: pointer;">
+                    </div>
+
+                    <!-- Hormone Bars -->
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <!-- Estrogen -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; margin-bottom: 2px;">
+                                <span>Estrogen</span>
+                                <span id="estrogenVal" style="color: var(--text-muted);">0%</span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background-color: var(--border-color); border-radius: 3px; overflow: hidden;">
+                                <div id="estrogenFill" style="height: 100%; background-color: #E8556E; width: 0%; transition: width 0.3s ease-out;"></div>
+                            </div>
+                        </div>
+                        <!-- Progesterone -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; margin-bottom: 2px;">
+                                <span>Progesterone</span>
+                                <span id="progesteroneVal" style="color: var(--text-muted);">0%</span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background-color: var(--border-color); border-radius: 3px; overflow: hidden;">
+                                <div id="progesteroneFill" style="height: 100%; background-color: #9B59B6; width: 0%; transition: width 0.3s ease-out;"></div>
+                            </div>
+                        </div>
+                        <!-- LH (Luteinizing Hormone) -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; margin-bottom: 2px;">
+                                <span>LH (Ovulation Trigger)</span>
+                                <span id="lhVal" style="color: var(--text-muted);">0%</span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background-color: var(--border-color); border-radius: 3px; overflow: hidden;">
+                                <div id="lhFill" style="height: 100%; background-color: #F1C40F; width: 0%; transition: width 0.3s ease-out;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulated Phase description -->
+                    <div style="margin-top: 12px; padding: 10px; background-color: var(--bg-app); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                        <p id="explorerDesc" style="font-size: 11px; line-height: 1.4; color: var(--text-main); margin: 0;">
+                            Loading simulation data...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Personalized Daily Tip -->
+                <div class="tip-card">
+                    <span class="tip-icon">💡</span>
+                    <div class="tip-content">
+                        <h4 id="tip-title">Hydration is Key</h4>
+                        <p id="tip-body">During your luteal phase, you might feel a bit bloated. Drink plenty of water and reduce sodium intake to help ease discomfort.</p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 2. CALENDAR SCREEN -->
+            <section class="screen" id="screen-calendar">
+                <div class="calendar-controls">
+                    <button class="calendar-nav-btn" id="calendarPrevMonthBtn" aria-label="Previous Month">
+                        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <span class="calendar-month-year" id="calendarMonthYearLabel">August 2026</span>
+                    <button class="calendar-nav-btn" id="calendarNextMonthBtn" aria-label="Next Month">
+                        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+
+                <!-- Full Calendar Grid -->
+                <div class="cal-grid-wrapper">
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Color Coding Legend -->
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot period"></span>
+                        <span>Period</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot fertile"></span>
+                        <span>Fertility Window</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot ovulation"></span>
+                        <span>Ovulation Day</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot logged"></span>
+                        <span>Logged Day</span>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 3. ANALYTICS SCREEN -->
+            <section class="screen" id="screen-analytics">
+                <div class="analytics-summary">
+                    <div class="analytics-card">
+                        <h3>Avg Cycle Length</h3>
+                        <div class="analytics-value" id="analyticsAvgCycle">28 <span style="font-size: 14px; font-weight: 500;">days</span></div>
+                        <div class="analytics-sub">Regular Variation</div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Avg Period duration</h3>
+                        <div class="analytics-value" id="analyticsAvgPeriod">5 <span style="font-size: 14px; font-weight: 500;">days</span></div>
+                        <div class="analytics-sub">Typical flow pattern</div>
+                    </div>
+                </div>
+
+                <!-- Custom SVG Graph for Cycle Trends -->
+                <div class="chart-container">
+                    <div class="chart-header-row">
+                        <span class="chart-title">Cycle Length History</span>
+                        <span style="font-size: 11px; color: var(--text-muted);">Last 6 Cycles</span>
+                    </div>
+                    <div id="cycleLengthChartWrapper">
+                        <!-- Custom SVG Chart generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Symptom Frequency Analysis -->
+                <div class="chart-container">
+                    <span class="chart-title">Symptom Distribution</span>
+                    <div class="symptom-bars" id="analyticsSymptomBars">
+                        <!-- Symptom rows filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Mood & Energy trends Heatmap -->
+                <div class="chart-container">
+                    <div class="chart-header-row">
+                        <span class="chart-title">Mood / Cycle Correlation</span>
+                        <span style="font-size: 11px; color: var(--text-muted);">Log frequency by cycle phase</span>
+                    </div>
+                    <div class="heatmap-grid" id="analyticsMoodHeatmap">
+                        <!-- Seeded blocks representing cycle correlation -->
+                    </div>
+                    <div class="calendar-legend" style="border: none; padding: 0; margin-top: 5px;">
+                        <div class="legend-item" style="font-size: 9px;"><span class="legend-dot" style="background-color: var(--border-color); border-radius: 2px;"></span> Low correlation</div>
+                        <div class="legend-item" style="font-size: 9px;"><span class="legend-dot" style="background-color: var(--primary); border-radius: 2px;"></span> High correlation</div>
+                    </div>
+                </div>
+
+                <!-- AI Generated Recommendations -->
+                <div class="chart-container">
+                    <span class="chart-title">Luna Health Insights</span>
+                    <div class="recommendations-list">
+                        <div class="rec-item">
+                            <span class="rec-icon">🔬</span>
+                            <div class="rec-text">
+                                <h4>Regular Cycle Rhythm</h4>
+                                <p>Your menstrual pattern displays high consistency. An average cycle of 28.5 days with low variance (±1 day) indicates normal hormonal health.</p>
+                            </div>
+                        </div>
+                        <div class="rec-item">
+                            <span class="rec-icon">⚡</span>
+                            <div class="rec-text">
+                                <h4>Energy peaks around ovulation</h4>
+                                <p>Logs show your reported energy levels average 4.2/5 during your follicular-to-ovulation phase. Planning intense workouts or projects during this time is highly recommended.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cycle History Log -->
+                <div class="chart-container">
+                    <span class="chart-title">Cycle History Database</span>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px; line-height: 1.4;">
+                        List of your recorded period cycles. Averages are calculated using these entries.
+                    </p>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1.5px solid var(--border-color); color: var(--text-muted); font-size: 11px;">
+                                    <th style="padding: 8px 4px;">Cycle Start</th>
+                                    <th style="padding: 8px 4px;">Duration</th>
+                                    <th style="padding: 8px 4px;">Cycle Length</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Rendered dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Future Predictions Planner -->
+                <div class="chart-container">
+                    <span class="chart-title">Future Cycle Predictions</span>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px; line-height: 1.4;">
+                        Estimated starting schedules for your next 3 menstrual cycles. Useful for travel planning.
+                    </p>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1.5px solid var(--border-color); color: var(--text-muted); font-size: 11px;">
+                                    <th style="padding: 8px 4px;">Period Predicted</th>
+                                    <th style="padding: 8px 4px;">Ovulation Day</th>
+                                    <th style="padding: 8px 4px;">Fertile Window</th>
+                                </tr>
+                            </thead>
+                            <tbody id="predictionTableBody">
+                                <!-- Rendered dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 4. SETTINGS & EXPORT SCREEN -->
+            <section class="screen" id="screen-settings">
+                <!-- User Baseline settings -->
+                <div class="settings-section">
+                    <div class="settings-section-title">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        Cycle Parameters
+                    </div>
+                    <div class="settings-row">
+                        <span>Average Cycle Length</span>
+                        <div>
+                            <input type="number" id="settingCycleLength" value="28" min="20" max="45">
+                            <span style="font-size: 12px; margin-left: 4px;">days</span>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <span>Average Period Duration</span>
+                        <div>
+                            <input type="number" id="settingPeriodLength" value="5" min="3" max="10">
+                            <span style="font-size: 12px; margin-left: 4px;">days</span>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <span>Luteal Phase Duration</span>
+                        <div>
+                            <input type="number" id="settingLutealLength" value="14" min="10" max="16">
+                            <span style="font-size: 12px; margin-left: 4px;">days</span>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <span>Pregnancy Planning Mode</span>
+                        <label class="switch">
+                            <input type="checkbox" id="settingGoalPregnancy">
+                            <span class="slider-switch"></span>
+                        </label>
+                    </div>
+                    <button class="btn-secondary" id="saveCycleParamsBtn">Save Parameters</button>
+                </div>
+
+                <!-- Notifications Simulator -->
+                <div class="settings-section">
+                    <div class="settings-section-title">
+                        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        Notification Settings & Demo
+                    </div>
+                    <div class="settings-row">
+                        <span>Period Reminders (1 Day Before)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="settingRemindPeriod" checked>
+                            <span class="slider-switch"></span>
+                        </label>
+                    </div>
+                    <div class="settings-row">
+                        <span>Fertile Window Reminders</span>
+                        <label class="switch">
+                            <input type="checkbox" id="settingRemindFertility" checked>
+                            <span class="slider-switch"></span>
+                        </label>
+                    </div>
+                    <div class="settings-row" style="margin-top: 10px;">
+                        <button class="btn-secondary" id="demoNotificationBtn" style="color: var(--primary); border-color: rgba(232, 85, 110, 0.3);">
+                            🔔 Trigger Notification Demo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Data Export & Sharing -->
+                <div class="settings-section">
+                    <div class="settings-section-title">
+                        <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+                        Data Export & Share
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 5px;">
+                        All health logs are stored locally. You can export data for backup or generate doctor reports.
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button class="btn-secondary" id="exportCsvBtn">
+                            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            Export Raw Logs (CSV)
+                        </button>
+                        <button class="btn-secondary" id="exportPdfBtn">
+                            <svg viewBox="0 0 24 24"><path d="M6 2L18 2A2 2 0 0 1 20 4L20 20A2 2 0 0 1 18 22L6 22A2 2 0 0 1 4 20L4 4A2 2 0 0 1 6 2z"></path><line x1="12" y1="18" x2="12" y2="6"></line><line x1="6" y1="12" x2="18" y2="12"></line></svg>
+                            Generate Doctor PDF Report
+                        </button>
+                    </div>
+
+                    <!-- QR Code Doctor Sharing link -->
+                    <div class="qr-container" style="margin-top: 10px;">
+                        <div class="qr-code-placeholder" id="qrContainer">
+                            <!-- SVG QR Code added dynamically -->
+                        </div>
+                        <div class="qr-text">
+                            <strong>QR Code Doctor Sharing</strong><br>
+                            Scan at the office for a secure, read-only dashboard layout of your cycle parameters.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reset Database (Clear Seed) -->
+                <div class="settings-section" style="border-color: rgba(215, 60, 87, 0.2); background-color: rgba(215, 60, 87, 0.02);">
+                    <div class="settings-section-title" style="color: var(--period); border-color: rgba(215, 60, 87, 0.1);">
+                        ⚠️ Danger Zone
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+                        This will permanently erase all data, custom parameters, and simulated logs from localStorage.
+                    </p>
+                    <button class="btn-secondary" id="dangerResetBtn" style="color: var(--period); border-color: rgba(215, 60, 87, 0.3);">
+                        Clear Storage & Reset
+                    </button>
+                </div>
+            </section>
+
+            <!-- 5. LUNA AI ASSISTANT (CHATBOT) SCREEN -->
+            <section class="screen" id="screen-assistant">
+                <div class="chat-header-panel" style="display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); margin-top: 10px;">
+                    <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 20px;">🤖</div>
+                    <div>
+                        <h3 style="font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: var(--text-main);">Luna AI Health Guide</h3>
+                        <span style="font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background-color: #2ECC71; display: inline-block;"></span> Active Guide
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Chat history area -->
+                <div class="chat-history-wrapper" id="chatHistory" style="flex: 1; min-height: 380px; max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 10px 5px;">
+                    <!-- Bubbles added dynamically by JS -->
+                </div>
+
+                <!-- Suggested prompts list -->
+                <div class="suggested-prompts-row" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; -ms-overflow-style: none;">
+                    <button type="button" class="chat-prompt-chip" data-prompt="What can I eat during my period?">🍲 Period Diet</button>
+                    <button type="button" class="chat-prompt-chip" data-prompt="How do I ease cramps?">⚡ Relief Cramps</button>
+                    <button type="button" class="chat-prompt-chip" data-prompt="How do I track ovulation?">🥚 Ovulation Signs</button>
+                    <button type="button" class="chat-prompt-chip" data-prompt="Why am I tired?">😴 Luteal Fatigue</button>
+                </div>
+
+                <!-- Chat input form -->
+                <form id="chatInputForm" style="display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-bottom: 10px;">
+                    <input type="text" id="chatInputField" placeholder="Ask about cramps, diet, ovulation, PMS..." style="flex: 1; padding: 12px 16px; border-radius: 30px; border: 1px solid var(--border-color); font-family: var(--font-body); font-size: 13px; background-color: var(--bg-card); color: var(--text-main); outline: none; transition: var(--transition);" required autocomplete="off">
+                    <button type="submit" class="btn-primary" style="flex: 0; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: var(--shadow-sm);">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(45deg); margin-left: -3px; margin-top: 2px;">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </form>
+            </section>
+
+        </main>
+
+        <!-- Global Tab Nav Bar -->
+        <nav class="nav-bar">
+            <button class="nav-item active" data-screen="dashboard">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="9"></rect>
+                    <rect x="14" y="3" width="7" height="5"></rect>
+                    <rect x="14" y="12" width="7" height="9"></rect>
+                    <rect x="3" y="16" width="7" height="5"></rect>
+                </svg>
+                Dashboard
+            </button>
+            <button class="nav-item" data-screen="calendar">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Calendar
+            </button>
+            <button class="nav-item" data-screen="analytics">
+                <svg viewBox="0 0 24 24">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                Analytics
+            </button>
+            <button class="nav-item" data-screen="assistant">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                Luna AI
+            </button>
+            <button class="nav-item" data-screen="settings">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                Settings
+            </button>
+        </nav>
+    </div>
+
+    <!-- 5. DAILY LOGGING MODAL -->
+    <div class="modal-overlay" id="loggingModalOverlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <span class="modal-title" id="logModalTitle">Log Daily Symptoms</span>
+                <button class="modal-close" id="logModalCloseBtn" aria-label="Close Modal">&times;</button>
+            </div>
+
+            <form id="loggingForm" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Target Date Selection -->
+                <div class="modal-section">
+                    <label class="modal-section-title" for="logDateInput">Logging Date</label>
+                    <input type="date" id="logDateInput" style="padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background-color: var(--bg-app); color: var(--text-main); font-family: var(--font-body); font-weight: 600;" required>
+                </div>
+
+                <!-- Period Flow Level Selection -->
+                <div class="modal-section">
+                    <span class="modal-section-title">Period Flow Level</span>
+                    <div class="flow-selection">
+                        <button type="button" class="flow-btn" data-flow="none">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                            None
+                        </button>
+                        <button type="button" class="flow-btn" data-flow="spotting">
+                            <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5v14M7 9v6"></path></svg>
+                            Spotting
+                        </button>
+                        <button type="button" class="flow-btn" data-flow="light">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                            Light
+                        </button>
+                        <button type="button" class="flow-btn" data-flow="normal">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                            Normal
+                        </button>
+                        <button type="button" class="flow-btn" data-flow="heavy">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                            Heavy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Symptoms Grid -->
+                <div class="modal-section">
+                    <span class="modal-section-title">Symptom Checklist</span>
+                    <div class="symptoms-grid" id="symptomsGridContainer">
+                        <div class="symptom-chip" data-symptom="cramps">⚡ Cramps</div>
+                        <div class="symptom-chip" data-symptom="headache">🤕 Headache</div>
+                        <div class="symptom-chip" data-symptom="bloating">🎈 Bloating</div>
+                        <div class="symptom-chip" data-symptom="nausea">🤢 Nausea</div>
+                        <div class="symptom-chip" data-symptom="tender_breasts">🍒 Tender Breasts</div>
+                        <div class="symptom-chip" data-symptom="fatigue">😴 Fatigue</div>
+                        <div class="symptom-chip" data-symptom="mood_swings">🎭 Mood Swings</div>
+                        <div class="symptom-chip" data-symptom="acne">✨ Acne</div>
+                        <div class="symptom-chip" data-symptom="backache">🧘 Backache</div>
+                    </div>
+                </div>
+
+                <!-- Mood & Energy Sliders -->
+                <div class="modal-section">
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Mood State</span>
+                            <span class="slider-val" id="moodValLabel">Neutral (3)</span>
+                        </div>
+                        <input type="range" id="moodSlider" class="slider-control" min="1" max="5" value="3">
+                        <div class="slider-labels">
+                            <span>Very Sad</span>
+                            <span>Anxious</span>
+                            <span>Neutral</span>
+                            <span>Calm</span>
+                            <span>Happy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Energy Level</span>
+                            <span class="slider-val" id="energyValLabel">Moderate (3)</span>
+                        </div>
+                        <input type="range" id="energySlider" class="slider-control" min="1" max="5" value="3">
+                        <div class="slider-labels">
+                            <span>Exhausted</span>
+                            <span>Low</span>
+                            <span>Moderate</span>
+                            <span>Good</span>
+                            <span>High Energy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sexual Activity & Medication -->
+                <div class="modal-section">
+                    <span class="modal-section-title">Other Details</span>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                            <input type="checkbox" id="sexCheck" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                            Active Sexual Activity
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                            <input type="checkbox" id="medCheck" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                            Took Pain Relief / Meds
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Notes Section -->
+                <div class="modal-section">
+                    <label class="modal-section-title" for="notesInput">Personal Journal Notes</label>
+                    <textarea id="notesInput" class="notes-input" placeholder="How was your day? Add symptoms, medications, or cycle context..."></textarea>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="logModalCancelBtn" style="flex: 1;">Cancel</button>
+                    <button type="button" class="btn-secondary" id="logModalClearBtn" style="flex: 1; color: var(--period); border-color: rgba(215, 60, 87, 0.2); display: none;">Clear Log</button>
+                    <button type="submit" class="btn-primary" style="flex: 2;">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core App JS -->
+    <script src="app.js"></script>
+</body>
+</html>
